@@ -100,11 +100,12 @@ def shortest_path(source, target):
     """
 
     # TODO
+    # Initialize frontier
     start = Node(state=source, parent=None, action=None)
     frontier = QueueFrontier()
     frontier.add(start)
     
-    explored = set()
+    explored_states = set()
 
     # Keep looping until solution found
     while True:
@@ -113,31 +114,32 @@ def shortest_path(source, target):
         if frontier.empty():
             return None
 
-        # Choose a node from the frontier
-        node = frontier.remove()
+        # Get the first node from the frontier
+        current_node = frontier.remove()
 
-        # If node is the goal, then we have a solution
-        if node.state == target:
+        # If the state of the current node is the target, then we have a solution
+        if current_node.state == target:
             actions = []
-            cells = []
+            states = []
             solution = []
-            while node.parent is not None:
-                actions.append(node.action)
-                cells.append(node.state)
-                node = node.parent
+            while current_node.parent is not None:
+                actions.append(current_node.action)
+                states.append(current_node.state)
+                current_node = current_node.parent
             actions.reverse()
-            cells.reverse()
+            states.reverse()
             for i in range(len(actions)):
-                solution.append((actions[i], cells[i]))
+                solution.append((actions[i], states[i]))
             return solution
 
-        # Mark node as explored
-        explored.add(node.state)
+        # Record the explored state
+        explored_states.add(current_node.state)
         
         # Add neighbors to frontier
-        for action, state in neighbors_for_person(node.state):
-            if state not in explored and not frontier.contains_state(state):
-                child = Node(state=state, parent=node, action=action)
+        for action, state in neighbors_for_person(current_node.state):
+            # Only include those not in the frontier and not explored before
+            if state not in explored_states and not frontier.contains_state(state):
+                child = Node(state=state, parent=current_node, action=action)
                 frontier.add(child)
                 
 
